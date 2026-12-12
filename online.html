@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphwar</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #ddd; font-family: sans-serif; }
+  #menu { max-width: 420px; margin: 8vh auto; padding: 0 16px; text-align: center; }
+  #menu h1 { color: #ffb000; }
+  button, input { font-size: 16px; padding: 10px 14px; margin: 6px 0; width: 100%; box-sizing: border-box; border-radius: 6px; border: 1px solid #555; }
+  button { background: #ffb000; color: #000; border: 0; cursor: pointer; font-weight: bold; }
+  button.alt { background: #3a7; color: #fff; }
+  input { background: #222; color: #eee; }
+  small { color: #999; display: block; margin: 8px 0 16px; }
+  #bar { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 10; background: #243; color: #fff; padding: 6px 12px; font-size: 14px; text-align: center; }
+  #bar a { color: #ffb000; }
+  #stage { position: absolute; inset: 0; display: none; }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="menu">
+  <h1>Graphwar</h1>
+  <button id="offline">Play offline (vs computer / same screen)</button>
+  <hr style="border-color:#333;margin:24px 0">
+  <b>Play online with friends</b>
+  <small>Needs a free Tailscale account. Paste a Tailscale auth key, or leave the box empty to log in with your Tailscale account instead.</small>
+  <input id="key" type="password" placeholder="Tailscale auth key (optional)" autocomplete="off">
+  <button id="online" class="alt">Play online</button>
+</div>
+<div id="stage"></div>
+<script src="https://cjrtnc.leaningtech.com/3.0/cj3loader.js"></script>
+<script>
+async function start(online) {
+  const bar = document.getElementById("bar");
+  const opts = {};
+  if (online) {
+    const key = document.getElementById("key").value.trim();
+    if (key) {
+      opts.tailscaleAuthKey = key;
+    } else {
+      opts.tailscaleLoginUrlCb = function (url) {
+        bar.style.display = "block";
+        bar.innerHTML = 'Log in to Tailscale in a new tab: <a href="' + url + '" target="_blank" rel="noopener">click here</a>';
+      };
+    }
+    opts.tailscaleIpCb = function (ip) {
+      bar.style.display = "block";
+      bar.textContent = "Your Tailscale address: " + ip + "  (host: click Create Game and share this address; friends: click Join Game and enter the host's address)";
+    };
+  }
+  document.getElementById("menu").style.display = "none";
+  const stage = document.getElementById("stage");
+  stage.style.display = "block";
+  try {
+    await cheerpjInit(opts);
+    cheerpjCreateDisplay(-1, -1, stage);
+    const dir = location.pathname.replace(/[^\/]*$/, "");
+    await cheerpjRunJar("/app" + dir + "graphwar.jar");
+  } catch (e) {
+    bar.style.display = "block";
+    bar.textContent = "Failed to load: " + e;
+  }
+}
+document.getElementById("offline").onclick = () => start(false);
+document.getElementById("online").onclick = () => start(true);
+</script>
+</body>
+</html>
