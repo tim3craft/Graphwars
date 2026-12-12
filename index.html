@@ -21,7 +21,8 @@
     const stage = document.getElementById("stage");
     cheerpjCreateDisplay(-1, -1, stage);
     document.getElementById("status").style.display = "none";
-    await cheerpjRunJar("/app/graphwar.jar");
+    const dir = location.pathname.replace(/[^\/]*$/, "");
+    await cheerpjRunJar("/app" + dir + "graphwar.jar");
   } catch (e) {
     document.getElementById("status").textContent = "Failed to load: " + e;
   }
